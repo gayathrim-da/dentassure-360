@@ -1,18 +1,22 @@
-
 {
-  "name": "dentassure-employee-portal",
+  "name": "dentassure-360",
   "private": true,
   "version": "1.0.0",
-  "description": "DentAssure 360 Employee Portal and Recruitment Management System",
   "scripts": {
-    "install-all": "npm --prefix client install && npm --prefix server install",
-    "client": "npm --prefix client run dev",
+    "install-all": "npm install && npm --prefix Dentassure-react/client install && npm --prefix server install",
+    "dev": "concurrently \"npm run server\" \"npm run client\"",
     "server": "npm --prefix server run dev",
-    "build": "npm --prefix client run build",
-    "start": "npm --prefix server start",
-    "dev": "concurrently \"npm run server\" \"npm run client\""
+    "client": "npm --prefix Dentassure-react/client run dev",
+    "build": "npm --prefix Dentassure-react/client run build",
+    "start": "npm --prefix server start"
   },
   "devDependencies": {
     "concurrently": "^9.1.2"
+  },
+  "dependencies": {
+    "mssql": "^12.8.1",
+    "nodemailer": "^10.6.1",
+    "socket.io": "^4.8.4",
+    "socket.io-client": "^4.8.4"
   }
 }

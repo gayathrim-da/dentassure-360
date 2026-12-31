@@ -137,43 +137,6 @@ function verifyToken(token) {
         return null;
     }
 }
-        if (!payload || !signature) {
-            return null;
-        }
-
-        const expected = crypto
-            .createHmac('sha256', TOKEN_SECRET)
-            .update(payload)
-            .digest();
-
-        const supplied = Buffer.from(signature, 'base64url');
-
-        if (
-            expected.length !== supplied.length ||
-            !crypto.timingSafeEqual(expected, supplied)
-        ) {
-            return null;
-        }
-
-        const data = JSON.parse(
-            Buffer.from(payload, 'base64url').toString('utf8')
-        );
-
-        if (
-            !data.candidate_id ||
-            !data.username ||
-            !data.exp ||
-            data.exp < Math.floor(Date.now() / 1000)
-        ) {
-            return null;
-        }
-
-        return data;
-
-    } catch {
-        return null;
-    }
-}
 
 // =====================================================
 // AUTHENTICATE CANDIDATE
@@ -282,108 +245,8 @@ function splitName(value) {
 // AUTHENTICATE CANDIDATE
 // =====================================================
 
-function authenticateCandidate(req, res, next) {
-    const authorization = req.headers.authorization || '';
-
-    if (!authorization.startsWith('Bearer ')) {
-        return res.status(401).json({
-            success: false,
-            message: 'Candidate login is required.'
-        });
-    }
-
-    const session = verifyToken(authorization.slice(7));
-
-    if (!session) {
-        return res.status(401).json({
-            success: false,
-            message: 'Your session is invalid or expired.'
-        });
-    }
-
-    req.candidate = {
-        id: Number(session.candidate_id),
-        username: session.username
-    };
-
-    next();
-}
 
 
-// =====================================================
-// PASSWORD HELPERS
-// =====================================================
-
-function hashPassword(password) {
-    const salt = crypto.randomBytes(16).toString('hex');
-
-    const hash = crypto
-        .scryptSync(password, salt, 64)
-        .toString('hex');
-
-    return `${salt}:${hash}`;
-}
-
-function verifyPassword(password, storedValue) {
-    try {
-        const [salt, storedHash] =
-            String(storedValue || '').split(':');
-
-        if (!salt || !storedHash) {
-            return false;
-        }
-
-        const actual = crypto.scryptSync(
-            password,
-            salt,
-            64
-        );
-
-        const expected = Buffer.from(storedHash, 'hex');
-
-        return (
-            actual.length === expected.length &&
-            crypto.timingSafeEqual(actual, expected)
-        );
-
-    } catch {
-        return false;
-    }
-}
-
-
-// =====================================================
-// COMMON HELPERS
-// =====================================================
-
-function sendServerError(res, error) {
-    console.error('[DentAssure API Error]', error);
-
-    return res.status(500).json({
-        success: false,
-        message: 'A server error occurred. Check the backend terminal.'
-    });
-}
-
-function makeTemporaryPassword() {
-    return `DA-${crypto.randomBytes(12).toString('base64url')}-9!`;
-}
-
-function makeUsername() {
-    return `da_${crypto.randomBytes(8).toString('hex')}`;
-}
-
-function splitName(value) {
-    const parts = String(value || '')
-        .trim()
-        .split(/\s+/)
-        .filter(Boolean);
-
-    return {
-        firstName: parts.shift() || '',
-        lastName: parts.join(' ') || null
-    };
-}
 // =====================================================
 // GET CHAT MESSAGES
 // =====================================================
